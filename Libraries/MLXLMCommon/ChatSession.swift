@@ -506,8 +506,12 @@ public final class ChatSession {
 
     /// Visit the current cache value, if realized as a `[KVCache]`.
     ///
-    /// This method is meant for test support.
-    func withCache<R: Sendable>(_ body: @Sendable ([KVCache]?) async throws -> R) async rethrows
+    /// Originally test-support only; promoted to `public` so callers can
+    /// snapshot the live KV state via `KVCache.copy()` after a warm-up turn
+    /// and restore it into fresh sessions — avoiding both the
+    /// `saveCache → loadPromptCache` disk round-trip and the placeholder-turn
+    /// conditioning that gets baked in when warming via `respond(to:)`.
+    public func withCache<R: Sendable>(_ body: @Sendable ([KVCache]?) async throws -> R) async rethrows
         -> R?
     {
         try await cache.read { cache in
